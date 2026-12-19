@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-AVER=3.24
+AVER=3.25
+#AVER=edge
 
 [ $(id -u) -eq 0 ] && {
 	echo dont root
@@ -12,6 +13,8 @@ cd "$self"
 
 sarchs="386 amd64 arm/v7 arm64/v8 ppc64le s390x"
 archs="amd64 amd64 386 arm64 arm s390x ppc64le"
+#sarchs="amd64"
+#archs="amd64 amd64"
 
 err=
 for x in awk jq podman python3 tar wget ; do
@@ -37,20 +40,13 @@ wt() {
 
 [ $pull ] && {
 	for a in $sarchs; do
-		podman pull --arch=$a alpine:$AVER
-	done
-
-	podman images --format "{{.ID}} {{.History}}" |
-	awk '/library\/alpine/{print$1}' |
-	while read id; do
+		#[ $a = amd64 ] && id=$(podman import https://cdn.alpinelinux.org/alpine/v$AVER/releases/x86_64/alpine-minirootfs-$AVER.0-x86_64.tar.gz --arch=$a alpine:$AVER | tee /dev/stderr | tail -n1) || dropthis
+		id=$(podman pull --arch=$a alpine:$AVER)
 		tag=alpine-$(podman inspect $id | jq -r '.[]|.Architecture' | tr / -)
-		[ -e .tag-$tag ] && continue
-		touch .tag-$tag
-		echo tagging $tag
+		echo tagging $id = $tag
 		podman untag $id
 		podman tag $id $tag
 	done
-	rm .tag-*
 }
 
 [ $img ] && {
@@ -68,16 +64,16 @@ wt() {
 	for a in $archs; do
 		n=$((n+1)); wt "$n/$a"
 		#[ $n -le 3 ] || continue
-		touch b/t.$n.$a.1.$(date +%s)
+		touch b/t1.$n.$a.1.$(date +%s)
 
 		tar -c arbeidspakke.sh patch/ffmpeg |
 		time nice podman run \
 			--rm -i --pull=never -v "$self/b:/root:z" localhost/alpine-$a \
 			/bin/ash -c "cd /opt;tar -x;/bin/ash ./arbeidspakke.sh $n $a" 2>&1 |
 		awk '{getline a<"/proc/uptime";close("/proc/uptime");sub(/ .*/,"",a);printf"%.2f %s\n",a-p,$0;p=a}' |
-		tee b/log.$n.$a
+		tee b/log1.$n.$a
 
-		touch b/t.$n.$a.2.$(date +%s)
+		touch b/t1.$n.$a.2.$(date +%s)
 	done
 	wt -;wt ""
 }

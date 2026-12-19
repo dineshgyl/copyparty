@@ -317,6 +317,31 @@ function ignex() {
 window.onerror = vis_exh;
 
 
+var LANG32 = {
+    "chi": "zh",
+    "cze": "cs",
+    "deu": "de",
+    "epo": "eo",
+    "fin": "fi",
+    "fra": "fr",
+    "grc": "el",
+    "hun": "hu",
+    "ita": "it",
+    "jpn": "ja",
+    "kor": "ko",
+    "nld": "nl",
+    "nno": "nn",
+    "nor": "no",
+    "pol": "pl",
+    "por": "pt",
+    "rus": "ru",
+    "spa": "es",
+    "swe": "sv",
+    "tur": "tr",
+    "ukr": "uk",
+    "vie": "vi",
+};
+
 if (!window.Ls || !window.langmod)
     var Ls = {};
 
@@ -2203,7 +2228,7 @@ function load_md_plug(md_text, plug_type, defer) {
             toast.warn(30, '' + ex);
         }
 
-    if (!have_emp)
+    if (nohtml || !have_emp)
         return md_text;
 
     var find = '\n```copyparty_' + plug_type + '\n',
@@ -2244,7 +2269,7 @@ function load_md_plug(md_text, plug_type, defer) {
     return md;
 }
 function md_thumbs(md) {
-    if (!/(^|\n)<!-- th -->/.exec(md))
+    if (nohtml || !/(^|\n)<!-- th -->/.exec(md))
         return md;
 
     // `!th[flags](some.jpg)`
